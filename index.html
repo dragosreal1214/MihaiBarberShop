@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noir Barbershop — Eleganță în Fiecare Detaliu · Iași</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,600&family=Raleway:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --noir:        #080807;
+      --noir-mid:    #0f0f0e;
+      --noir-card:   #121210;
+      --gold:        #c9a84c;
+      --gold-light:  #e5c97e;
+      --gold-dim:    rgba(201,168,76,0.15);
+      --gold-border: rgba(201,168,76,0.25);
+      --cream:       #f5f0e8;
+      --cream-dim:   #c8c3b8;
+      --muted:       #6a6a60;
+      --font-serif:  'Playfair Display', Georgia, serif;
+      --font-sans:   'Raleway', sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--noir);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    body.menu-open { overflow: hidden; }
+
+    /* Film-grain overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9000; opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR (desktop only)
+    ============================================================ */
+    .cursor-dot {
+      position: fixed; width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+      pointer-events: none; z-index: 8999;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      position: fixed; width: 30px; height: 30px;
+      border: 1px solid var(--gold); border-radius: 50%;
+      pointer-events: none; z-index: 8998;
+      transform: translate(-50%, -50%);
+      opacity: 0.5;
+      transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 32px 64px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: padding 0.5s ease, background 0.5s ease, border-color 0.5s ease;
+      border-bottom: 1px solid transparent;
+    }
+    #navbar.solid {
+      padding: 18px 64px;
+      background: rgba(8,8,7,0.94);
+      border-bottom-color: var(--gold-border);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-logo {
+      font-family: var(--font-serif); font-size: 20px;
+      letter-spacing: 0.18em; color: var(--gold); text-decoration: none;
+      position: relative; z-index: 560;
+    }
+    .nav-logo em { color: var(--cream); font-style: normal; font-weight: 400; }
+
+    .nav-links { display: flex; gap: 48px; list-style: none; }
+    .nav-links a {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--cream-dim); text-decoration: none;
+      position: relative; transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute;
+      bottom: -3px; left: 0; width: 0; height: 1px;
+      background: var(--gold); transition: width 0.35s ease;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ============================================================
+       BURGER BUTTON
+    ============================================================ */
+    .burger-btn {
+      display: none;
+      flex-direction: column; justify-content: center; gap: 6px;
+      width: 44px; height: 44px;
+      background: none; border: none; cursor: pointer;
+      padding: 8px; position: relative; z-index: 560;
+    }
+    .burger-btn .bar {
+      display: block; width: 26px; height: 1.5px;
+      background: var(--gold);
+      transform-origin: center;
+      transition: transform 0.45s cubic-bezier(0.16,1,0.3,1),
+                  opacity 0.3s ease, width 0.4s ease;
+    }
+    .burger-btn.open .bar:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .burger-btn.open .bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .burger-btn.open .bar:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    /* ============================================================
+       FULLSCREEN MOBILE MENU
+    ============================================================ */
+    #mobile-menu {
+      position: fixed; inset: 0; z-index: 540;
+      background: var(--noir);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 100px 40px 60px;
+
+      /* Reveal from top-right (burger location) */
+      clip-path: circle(0% at calc(100% - 52px) 44px);
+      visibility: hidden;
+      transition: clip-path 0.75s cubic-bezier(0.16,1,0.3,1),
+                  visibility 0.75s ease;
+    }
+    #mobile-menu.open {
+      clip-path: circle(160% at calc(100% - 52px) 44px);
+      visibility: visible;
+    }
+
+    /* Gold grain inside menu */
+    #mobile-menu::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* Art Deco corner SVGs inside menu */
+    #mobile-menu .m-corner {
+      position: absolute; width: 60px; height: 60px; pointer-events: none;
+      opacity: 0; transition: opacity 0.5s ease 0.5s;
+    }
+    #mobile-menu.open .m-corner { opacity: 1; }
+    #mobile-menu .m-corner.tl { top: 20px; left: 20px; }
+    #mobile-menu .m-corner.tr { top: 20px; right: 20px; transform: scaleX(-1); }
+    #mobile-menu .m-corner.bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+    #mobile-menu .m-corner.br { bottom: 20px; right: 20px; transform: scale(-1,-1); }
+
+    /* Menu logo */
+    .menu-logo {
+      font-family: var(--font-serif); font-size: 28px;
+      color: var(--gold); letter-spacing: 0.2em;
+      margin-bottom: 16px; text-align: center;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition-delay: 0.25s;
+    }
+    .menu-logo em { color: var(--cream-dim); font-style: normal; font-size: 18px; display: block; letter-spacing: 0.3em; margin-top: 4px; }
+    #mobile-menu.open .menu-logo { opacity: 1; transform: translateY(0); }
+
+    /* Deco divider in menu */
+    .menu-deco {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 48px; width: 140px;
+      opacity: 0; transition: opacity 0.5s ease 0.35s;
+    }
+    #mobile-menu.open .menu-deco { opacity: 1; }
+    .menu-deco-line { flex: 1; height: 1px; background: var(--gold-border); }
+    .menu-deco-diamond { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+
+    /* Menu nav links */
+    .menu-nav { list-style: none; text-align: center; width: 100%; }
+    .menu-nav li {
+      overflow: hidden;
+      border-bottom: 1px solid rgba(201,168,76,0.08);
+    }
+    .menu-nav li:first-child { border-top: 1px solid rgba(201,168,76,0.08); }
+    .menu-nav a {
+      display: block; padding: 22px 0;
+      font-family: var(--font-serif); font-size: 32px; font-weight: 400;
+      color: var(--cream-dim); text-decoration: none;
+      letter-spacing: 0.03em;
+      transform: translateY(100%);
+      transition: color 0.3s ease, transform 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+    .menu-nav li:nth-child(1) a { transition-delay: 0.3s; }
+    .menu-nav li:nth-child(2) a { transition-delay: 0.38s; }
+    .menu-nav li:nth-child(3) a { transition-delay: 0.46s; }
+    .menu-nav li:nth-child(4) a { transition-delay: 0.54s; }
+    #mobile-menu.open .menu-nav a { transform: translateY(0); }
+    .menu-nav a:hover { color: var(--gold); }
+    .menu-nav a .link-num {
+      font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.2em; color: var(--gold); margin-right: 14px;
+      vertical-align: middle;
+    }
+
+    /* Menu footer info */
+    .menu-footer {
+      margin-top: 48px; text-align: center;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition-delay: 0.65s;
+    }
+    #mobile-menu.open .menu-footer { opacity: 1; transform: translateY(0); }
+    .menu-footer-phone {
+      font-family: var(--font-serif); font-size: 18px;
+      color: var(--gold); text-decoration: none; display: block; margin-bottom: 8px;
+    }
+    .menu-footer-addr {
+      font-size: 11px; letter-spacing: 0.15em; color: var(--muted);
+    }
+
+    /* CTA inside menu */
+    .menu-cta {
+      display: inline-block; margin-top: 32px;
+      padding: 14px 44px;
+      background: var(--gold); color: var(--noir);
+      font-family: var(--font-sans); font-size: 10px;
+      font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+      text-decoration: none;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease, background 0.3s ease;
+      transition-delay: 0.72s;
+    }
+    #mobile-menu.open .menu-cta { opacity: 1; transform: translateY(0); }
+    .menu-cta:hover { background: var(--gold-light); }
+
+    /* Close button inside menu */
+    .menu-close-btn {
+      position: absolute; top: 24px; left: 50%; transform: translateX(-50%) rotate(-90deg) scale(0.7);
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      background: none; border: 1px solid var(--gold-border);
+      cursor: pointer; z-index: 10;
+      opacity: 0; transform: rotate(-90deg) scale(0.7);
+      transition: opacity 0.4s ease 0.3s, transform 0.5s cubic-bezier(0.16,1,0.3,1) 0.3s,
+                  border-color 0.3s ease, background 0.3s ease;
+    }
+    #mobile-menu.open .menu-close-btn {
+      opacity: 1; transform: translateX(-50%) rotate(0deg) scale(1);
+    }
+    .menu-close-btn:hover {
+      border-color: var(--gold); background: rgba(201,168,76,0.08);
+    }
+    .menu-close-btn svg { pointer-events: none; }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    #hero {
+      position: relative; height: 100vh; min-height: 640px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      background-image: url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1920&q=85&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center 30%;
+    }
+    #hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 18% 55%, rgba(201,168,76,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 82% 25%, rgba(201,168,76,0.05) 0%, transparent 65%),
+        linear-gradient(160deg, #131210 0%, #080807 55%, #0c0b09 100%);
+      animation: bgBreath 14s ease-in-out infinite alternate;
+    }
+    @keyframes bgBreath {
+      from {
+        background:
+          radial-gradient(ellipse 70% 60% at 18% 55%, rgba(201,168,76,0.06) 0%, transparent 70%),
+          radial-gradient(ellipse 60% 50% at 82% 25%, rgba(201,168,76,0.04) 0%, transparent 65%),
+          linear-gradient(160deg, rgba(10,9,8,0.88) 0%, rgba(8,8,7,0.82) 55%, rgba(12,11,9,0.88) 100%);
+      }
+      to {
+        background:
+          radial-gradient(ellipse 70% 60% at 75% 45%, rgba(201,168,76,0.055) 0%, transparent 70%),
+          radial-gradient(ellipse 60% 50% at 25% 70%, rgba(201,168,76,0.045) 0%, transparent 65%),
+          linear-gradient(160deg, rgba(8,8,7,0.85) 0%, rgba(15,15,13,0.80) 55%, rgba(8,8,7,0.88) 100%);
+      }
+    }
+    #particles { position: absolute; inset: 0; pointer-events: none; }
+
+    .corner {
+      position: absolute; width: 90px; height: 90px; pointer-events: none;
+      opacity: 0; animation: fadeIn 1s ease forwards;
+    }
+    .corner.tl { top: 70px; left: 64px; animation-delay: 1.8s; }
+    .corner.tr { top: 70px; right: 64px; transform: scaleX(-1); animation-delay: 1.9s; }
+    .corner.bl { bottom: 60px; left: 64px; transform: scaleY(-1); animation-delay: 2.0s; }
+    .corner.br { bottom: 60px; right: 64px; transform: scale(-1,-1); animation-delay: 2.1s; }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .hero-deco-line {
+      position: absolute; top: 50%; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(201,168,76,0.45));
+      transform: scaleX(0); animation: lineGrow 1.6s cubic-bezier(0.16,1,0.3,1) forwards 1.4s;
+    }
+    .hero-deco-line.left  { left: 64px; right: calc(50% + 280px); transform-origin: right; }
+    .hero-deco-line.right {
+      right: 64px; left: calc(50% + 280px);
+      background: linear-gradient(to left, transparent, rgba(201,168,76,0.45));
+      transform-origin: left;
+    }
+    @keyframes lineGrow { to { transform: scaleX(1); } }
+
+    .hero-rating {
+      position: absolute; left: 64px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      opacity: 0; animation: fadeIn 0.8s ease forwards 2s;
+    }
+    .rating-num { font-family: var(--font-serif); font-size: 44px; color: var(--gold); line-height: 1; }
+    .rating-stars { display: flex; gap: 3px; color: var(--gold); font-size: 13px; }
+    .rating-label { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; max-width: 860px; padding: 0 40px;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 14px; margin-bottom: 36px;
+      opacity: 0; animation: riseIn 0.9s ease forwards 0.3s;
+    }
+    .hero-eyebrow-line { width: 36px; height: 1px; background: var(--gold); }
+    .hero-eyebrow-text {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.38em;
+      text-transform: uppercase; color: var(--gold);
+    }
+    .hero-razor {
+      width: 56px; height: 56px; margin: 0 auto 28px;
+      opacity: 0; animation: riseIn 0.9s ease forwards 0.5s;
+    }
+    .hero-title {
+      font-family: var(--font-serif); font-size: clamp(54px, 9.5vw, 128px);
+      font-weight: 700; line-height: 0.88; letter-spacing: -0.03em;
+      margin-bottom: 6px; opacity: 0; animation: riseIn 0.9s ease forwards 0.7s;
+    }
+    .hero-title-italic {
+      display: block; font-weight: 400; font-style: italic;
+      color: var(--gold); font-size: clamp(44px, 8vw, 110px);
+    }
+    .hero-city {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.5em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 44px; opacity: 0; animation: riseIn 0.9s ease forwards 0.9s;
+    }
+    .hero-tagline {
+      font-family: var(--font-serif); font-style: italic;
+      font-size: clamp(15px, 2.2vw, 24px); font-weight: 400;
+      color: var(--cream-dim); letter-spacing: 0.015em;
+      margin-bottom: 60px; opacity: 0; animation: riseIn 0.9s ease forwards 1.1s;
+    }
+    .hero-buttons {
+      display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;
+      opacity: 0; animation: riseIn 0.9s ease forwards 1.3s;
+    }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(26px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      display: inline-block; text-decoration: none;
+      font-family: var(--font-sans); font-size: 10px;
+      font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase;
+      padding: 17px 50px; transition: all 0.35s ease;
+      position: relative; overflow: hidden;
+    }
+    .btn-gold { background: var(--gold); color: var(--noir); }
+    .btn-gold::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 50%, transparent 100%);
+      transform: translateX(-150%); transition: transform 0.55s ease;
+    }
+    .btn-gold:hover { background: var(--gold-light); box-shadow: 0 6px 28px rgba(201,168,76,0.4); transform: translateY(-2px); }
+    .btn-gold:hover::before { transform: translateX(150%); }
+    .btn-outline { border: 1px solid var(--gold-border); color: var(--gold); }
+    .btn-outline:hover { border-color: var(--gold); background: var(--gold-dim); }
+
+    .hero-scroll {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      opacity: 0; animation: fadeIn 0.8s ease forwards 2.2s;
+    }
+    .hero-scroll span { font-size: 8px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--muted); }
+    .scroll-needle {
+      width: 1px; height: 44px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: needlePulse 2.2s ease-in-out infinite;
+    }
+    @keyframes needlePulse {
+      0%,100% { opacity: 1; transform: scaleY(1); }
+      50%      { opacity: 0.3; transform: scaleY(0.4); }
+    }
+
+    /* ============================================================
+       MARQUEE STRIP
+    ============================================================ */
+    .marquee-strip { background: var(--gold); overflow: hidden; white-space: nowrap; padding: 13px 0; }
+    .marquee-inner { display: inline-flex; animation: marquee 22s linear infinite; }
+    .marquee-item {
+      font-family: var(--font-sans); font-size: 10px;
+      font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--noir); padding: 0 36px;
+    }
+    .marquee-dot { color: rgba(8,8,7,0.35); }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ============================================================
+       SECTION UTILITIES
+    ============================================================ */
+    .section-wrap { max-width: 1220px; margin: 0 auto; padding: 0 64px; }
+
+    .label {
+      display: inline-flex; align-items: center; gap: 14px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.38em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 18px;
+    }
+    .label::before { content: ''; width: 28px; height: 1px; background: var(--gold); }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 5vw, 66px); font-weight: 400; line-height: 1.05;
+    }
+    .deco-row { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+    .deco-line { flex: 1; height: 1px; background: var(--gold-border); }
+    .deco-diamond { width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg); }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(44px); transition: opacity 0.85s ease, transform 0.85s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal.d1 { transition-delay: 0.10s; }
+    .reveal.d2 { transition-delay: 0.20s; }
+    .reveal.d3 { transition-delay: 0.30s; }
+    .reveal.d4 { transition-delay: 0.40s; }
+
+    /* ============================================================
+       PHILOSOPHY
+    ============================================================ */
+    #philosophy { padding: 150px 0; background: var(--noir-mid); position: relative; }
+    #philosophy .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; }
+    .philosophy-quote {
+      font-family: var(--font-serif); font-style: italic;
+      font-size: clamp(24px, 3.8vw, 48px); font-weight: 400;
+      line-height: 1.32; color: var(--cream);
+      position: relative; padding-left: 32px;
+    }
+    .philosophy-quote::before {
+      content: '"'; position: absolute; left: -8px; top: -28px;
+      font-size: 120px; line-height: 1; color: var(--gold); opacity: 0.12;
+      font-family: var(--font-serif);
+    }
+    .philosophy-byline { margin-top: 28px; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--gold-border); }
+    .stat-cell { background: var(--noir-mid); padding: 44px 36px; text-align: center; transition: background 0.35s ease; }
+    .stat-cell:hover { background: rgba(201,168,76,0.04); }
+    .stat-num { font-family: var(--font-serif); font-size: 56px; font-weight: 400; color: var(--gold); line-height: 1; }
+    .stat-lbl { margin-top: 8px; font-size: 9px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+
+    /* ============================================================
+       SERVICES
+    ============================================================ */
+    #services { padding: 150px 0; background: var(--noir); }
+    #services .header { text-align: center; margin-bottom: 72px; }
+    #services .header .label { justify-content: center; }
+    #services .header .label::before { display: none; }
+
+    .services-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--gold-border);
+      max-width: 940px; margin: 0 auto;
+    }
+    .service-card {
+      background: var(--noir-card); padding: 58px 52px;
+      position: relative; overflow: hidden; transition: background 0.4s ease;
+    }
+    .service-card:hover { background: #161512; }
+    .service-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(110deg, transparent 0%, rgba(201,168,76,0.08) 50%, transparent 100%);
+      transform: translateX(-200%); transition: transform 0.7s ease;
+    }
+    .service-card:hover::after { transform: translateX(200%); }
+    .svc-num { font-family: var(--font-serif); font-size: 72px; font-weight: 400; color: rgba(201,168,76,0.08); line-height: 1; margin-bottom: 14px; transition: color 0.4s ease; }
+    .service-card:hover .svc-num { color: rgba(201,168,76,0.16); }
+    .svc-name { font-family: var(--font-serif); font-size: 28px; font-weight: 400; color: var(--cream); margin-bottom: 12px; }
+    .svc-desc { font-size: 13px; line-height: 1.75; color: var(--muted); margin-bottom: 36px; }
+    .svc-price { display: flex; align-items: baseline; gap: 6px; font-family: var(--font-serif); font-size: 40px; color: var(--gold); }
+    .svc-price small { font-family: var(--font-sans); font-size: 13px; color: var(--muted); }
+    .svc-time { margin-top: 8px; font-size: 10px; letter-spacing: 0.18em; color: var(--muted); }
+
+    /* ============================================================
+       GALLERY
+    ============================================================ */
+    #gallery { overflow: hidden; line-height: 0; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1fr;
+      grid-template-rows: 480px;
+      gap: 3px;
+    }
+    .gallery-item {
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      filter: grayscale(20%) brightness(0.65) contrast(1.05);
+      transition: filter 0.6s ease, transform 0.6s ease;
+      cursor: pointer;
+    }
+    .gallery-item::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,8,7,0.5) 0%, transparent 60%);
+      transition: opacity 0.6s ease;
+    }
+    .gallery-item:hover {
+      filter: grayscale(0%) brightness(0.8) contrast(1.05);
+      transform: scale(1.02);
+      z-index: 1;
+    }
+    .gallery-item:hover::after { opacity: 0.5; }
+
+    /* Caption overlay */
+    .gallery-caption {
+      position: absolute; bottom: 24px; left: 24px; z-index: 2;
+      font-size: 9px; font-weight: 600; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold);
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .gallery-item:hover .gallery-caption { opacity: 1; transform: translateY(0); }
+
+    /* Gold border reveal on hover */
+    .gallery-item::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 2;
+      border: 1px solid rgba(201,168,76,0);
+      transition: border-color 0.5s ease;
+      pointer-events: none;
+    }
+    .gallery-item:hover::before { border-color: rgba(201,168,76,0.3); }
+
+    /* ============================================================
+       REVIEWS
+    ============================================================ */
+    #reviews { padding: 150px 0; background: var(--noir-mid); }
+    #reviews .header { text-align: center; margin-bottom: 72px; }
+    #reviews .header .label { justify-content: center; }
+    #reviews .header .label::before { display: none; }
+
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--gold-border); }
+    .review-card { background: var(--noir-mid); padding: 50px 42px; transition: background 0.35s ease; }
+    .review-card:hover { background: rgba(201,168,76,0.025); }
+    .review-stars { display: flex; gap: 4px; color: var(--gold); margin-bottom: 22px; }
+    .review-text { font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.72; color: var(--cream-dim); margin-bottom: 28px; }
+    .review-author { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+
+    /* ============================================================
+       HOURS + CONTACT
+    ============================================================ */
+    #contact { padding: 150px 0; background: var(--noir); }
+    #contact .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 110px; }
+    .hours-table { width: 100%; border-collapse: collapse; margin-top: 40px; }
+    .hours-table tr { border-bottom: 1px solid rgba(201,168,76,0.1); }
+    .hours-table tr:first-child { border-top: 1px solid rgba(201,168,76,0.1); }
+    .hours-table td { padding: 17px 0; font-size: 14px; vertical-align: middle; }
+    .hours-table td:first-child { color: var(--muted); letter-spacing: 0.05em; }
+    .hours-table td:last-child { text-align: right; color: var(--cream); }
+    .hours-table tr.closed td { color: rgba(106,106,96,0.45); }
+    .hours-table tr.today td:first-child { color: var(--gold-light); }
+    .hours-table tr.today td:last-child { color: var(--gold); }
+
+    .contact-items { margin-top: 40px; display: flex; flex-direction: column; gap: 30px; }
+    .contact-row { display: flex; gap: 20px; align-items: flex-start; }
+    .contact-icon-box {
+      width: 46px; height: 46px; flex-shrink: 0;
+      border: 1px solid var(--gold-border);
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.3s ease;
+    }
+    .contact-row:hover .contact-icon-box { border-color: var(--gold); }
+    .contact-detail { display: flex; flex-direction: column; gap: 4px; }
+    .contact-lbl { font-size: 9px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); }
+    .contact-val { font-size: 14px; color: var(--cream-dim); line-height: 1.5; }
+
+    /* ============================================================
+       MAP
+    ============================================================ */
+    #map { height: 420px; background: var(--noir-mid); position: relative; overflow: hidden; }
+    .map-grid {
+      position: absolute; inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(201,168,76,0.04) 0, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 64px),
+        repeating-linear-gradient(90deg, rgba(201,168,76,0.04) 0, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 64px);
+    }
+    .map-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    .map-pin-wrap { position: relative; }
+    .map-pin { width: 22px; height: 22px; background: var(--gold); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); animation: pinFloat 2.4s ease-in-out infinite; }
+    .map-pulse { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(201,168,76,0.3); animation: pinPulse 2.4s ease-in-out infinite; }
+    @keyframes pinFloat { 0%,100% { transform: rotate(-45deg) translateY(0); } 50% { transform: rotate(-45deg) translateY(-10px); } }
+    @keyframes pinPulse { 0% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; } 100% { transform: translate(-50%,-50%) scale(3); opacity: 0; } }
+    .map-label { text-align: center; font-family: var(--font-serif); font-style: italic; font-size: 24px; color: var(--gold); }
+    .map-addr { font-size: 12px; letter-spacing: 0.2em; color: var(--cream-dim); text-align: center; padding: 0 20px; }
+
+    /* ============================================================
+       CTA / BOOKING
+    ============================================================ */
+    #booking { padding: 160px 0; background: var(--noir); text-align: center; position: relative; overflow: hidden; }
+    #booking::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(201,168,76,0.055) 0%, transparent 75%); }
+    .booking-frame { position: absolute; inset: 48px; border: 1px solid rgba(201,168,76,0.12); pointer-events: none; }
+    .booking-frame::before, .booking-frame::after { content: ''; position: absolute; width: 20px; height: 20px; border-color: var(--gold); border-style: solid; opacity: 0.5; }
+    .booking-frame::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .booking-frame::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .booking-content { position: relative; z-index: 1; }
+    .booking-title { font-family: var(--font-serif); font-size: clamp(36px, 6vw, 84px); font-weight: 400; line-height: 1.05; margin-bottom: 18px; }
+    .booking-title em { color: var(--gold); font-style: italic; }
+    .booking-sub { font-size: 13px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 60px; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer { padding: 64px 0; background: #040404; border-top: 1px solid var(--gold-border); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
+    .footer-logo { font-family: var(--font-serif); font-size: 22px; color: var(--gold); }
+    .footer-logo em { color: var(--cream-dim); font-style: normal; }
+    .footer-nav { display: flex; gap: 36px; list-style: none; }
+    .footer-nav a { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+    .footer-nav a:hover { color: var(--gold); }
+    .footer-copy { font-size: 11px; color: rgba(106,106,96,0.5); }
+
+    /* ============================================================
+       FLOATING BOOK BTN
+    ============================================================ */
+    #float-btn {
+      position: fixed; bottom: 36px; right: 36px; z-index: 600;
+      background: var(--gold); color: var(--noir);
+      font-family: var(--font-sans); font-size: 9px;
+      font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase;
+      padding: 15px 26px; text-decoration: none;
+      box-shadow: 0 4px 22px rgba(201,168,76,0.28);
+      transform: translateY(90px); opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+    #float-btn.show { transform: translateY(0); opacity: 1; }
+    #float-btn:hover { background: var(--gold-light); box-shadow: 0 8px 32px rgba(201,168,76,0.5); }
+
+    /* ============================================================
+       RESPONSIVE — TABLET (≤ 1024px)
+    ============================================================ */
+    @media (max-width: 1024px) {
+      #navbar { padding: 28px 40px; }
+      #navbar.solid { padding: 16px 40px; }
+      .section-wrap { padding: 0 40px; }
+      .corner.tl { left: 40px; }
+      .corner.tr { right: 40px; }
+      .corner.bl { left: 40px; }
+      .corner.br { right: 40px; }
+      .hero-deco-line.left  { left: 40px; right: calc(50% + 220px); }
+      .hero-deco-line.right { right: 40px; left: calc(50% + 220px); }
+      .hero-rating { left: 40px; }
+      #philosophy .inner { gap: 60px; }
+      #contact .inner { gap: 60px; }
+      .service-card { padding: 44px 36px; }
+      .review-card { padding: 40px 32px; }
+    }
+
+    /* ============================================================
+       RESPONSIVE — MOBILE (≤ 768px)
+    ============================================================ */
+    @media (max-width: 768px) {
+      /* Hide desktop cursor */
+      .cursor-dot, .cursor-ring { display: none; }
+      body { cursor: auto; }
+
+      /* ---- Navbar ---- */
+      #navbar { padding: 20px 24px; }
+      #navbar.solid { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .burger-btn { display: flex; }
+
+      /* ---- Hero ---- */
+      .hero-rating { display: none; }
+      .hero-deco-line { display: none; }
+      .corner { width: 50px; height: 50px; }
+      .corner.tl { top: 70px; left: 20px; }
+      .corner.tr { top: 70px; right: 20px; }
+      .corner.bl { bottom: 50px; left: 20px; }
+      .corner.br { bottom: 50px; right: 20px; }
+      .hero-content { padding: 0 24px; }
+      .hero-eyebrow-text { font-size: 9px; letter-spacing: 0.25em; }
+      .hero-eyebrow { margin-bottom: 24px; }
+      .hero-razor { margin-bottom: 20px; }
+      .hero-city { margin-bottom: 28px; letter-spacing: 0.3em; }
+      .hero-tagline { margin-bottom: 40px; }
+      .hero-buttons { flex-direction: column; align-items: center; gap: 12px; }
+      .btn { padding: 16px 40px; width: 100%; max-width: 280px; text-align: center; }
+
+      /* ---- Section wrap ---- */
+      .section-wrap { padding: 0 24px; }
+
+      /* ---- Section padding ---- */
+      #philosophy { padding: 90px 0; }
+      #services   { padding: 90px 0; }
+      #reviews    { padding: 90px 0; }
+      #contact    { padding: 90px 0; }
+      #booking    { padding: 100px 0; }
+
+      /* ---- Philosophy ---- */
+      #philosophy .inner { grid-template-columns: 1fr; gap: 56px; }
+      .philosophy-quote { padding-left: 16px; font-size: clamp(22px, 6vw, 32px); }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-cell { padding: 32px 20px; }
+      .stat-num { font-size: 44px; }
+
+      /* ---- Services ---- */
+      .services-grid { grid-template-columns: 1fr; max-width: 100%; }
+      .service-card { padding: 44px 32px; }
+      .svc-num { font-size: 56px; }
+      .svc-name { font-size: 24px; }
+      .svc-price { font-size: 34px; }
+
+      /* ---- Gallery ---- */
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 260px; }
+      .gallery-item:nth-child(3) { display: none; }
+
+      /* ---- Reviews ---- */
+      .reviews-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; grid-template-rows: 240px 200px; }
+      .gallery-item:nth-child(3) { display: none; }
+      .review-card { padding: 40px 28px; }
+      .review-text { font-size: 16px; }
+
+      /* ---- Hours + Contact ---- */
+      #contact .inner { grid-template-columns: 1fr; gap: 56px; }
+
+      /* ---- Map ---- */
+      #map { height: 320px; }
+      .map-addr { font-size: 11px; letter-spacing: 0.12em; }
+
+      /* ---- Booking ---- */
+      .booking-frame { inset: 20px; }
+      #booking { padding: 80px 0; }
+
+      /* ---- Footer ---- */
+      .footer-inner { flex-direction: column; align-items: center; text-align: center; gap: 20px; }
+      .footer-nav { flex-wrap: wrap; justify-content: center; gap: 20px; }
+
+      /* ---- Float btn ---- */
+      #float-btn { bottom: 24px; right: 20px; left: 20px; text-align: center; }
+
+      /* ---- Mobile menu ---- */
+      #mobile-menu { padding: 90px 32px 60px; }
+      .menu-nav a { font-size: 26px; padding: 18px 0; }
+    }
+
+    /* ============================================================
+       RESPONSIVE — SMALL MOBILE (≤ 480px)
+    ============================================================ */
+    @media (max-width: 480px) {
+      .hero-eyebrow { flex-direction: column; gap: 8px; }
+      .hero-eyebrow-line { display: none; }
+      .hero-title { font-size: clamp(44px, 13vw, 70px); }
+      .hero-title-italic { font-size: clamp(36px, 11vw, 58px); }
+      .hero-tagline { font-size: 15px; }
+      .stat-cell { padding: 24px 14px; }
+      .stat-num { font-size: 36px; }
+      .service-card { padding: 36px 24px; }
+      .review-card { padding: 32px 20px; }
+      .menu-nav a { font-size: 22px; padding: 16px 0; }
+      .menu-logo { font-size: 22px; }
+      .booking-frame { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor (desktop only) -->
+  <div class="cursor-dot"  id="cdot"></div>
+  <div class="cursor-ring" id="cring"></div>
+
+  <!-- Floating book -->
+  <a href="#booking" id="float-btn">Rezervă Acum</a>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">NOIR <em>Barbershop</em></a>
+
+    <!-- Desktop links -->
+    <ul class="nav-links">
+      <li><a href="#services">Servicii</a></li>
+      <li><a href="#philosophy">Filozofie</a></li>
+      <li><a href="#reviews">Recenzii</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <!-- Burger button (mobile) -->
+    <button class="burger-btn" id="burgerBtn" aria-label="Deschide meniu" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+  </nav>
+
+  <!-- ===================== FULLSCREEN MOBILE MENU ===================== -->
+  <div id="mobile-menu" role="navigation" aria-label="Meniu principal">
+
+    <!-- Close button -->
+    <button class="menu-close-btn" id="menuCloseBtn" aria-label="Închide meniu">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <line x1="2" y1="2" x2="16" y2="16" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="16" y1="2" x2="2" y2="16" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <!-- Art Deco corner brackets -->
+    <svg class="m-corner tl" viewBox="0 0 60 60" fill="none">
+      <path d="M2 58 L2 2 L58 2" stroke="rgba(201,168,76,0.45)" stroke-width="1.2"/>
+      <path d="M10 50 L10 10 L50 10" stroke="rgba(201,168,76,0.18)" stroke-width="1"/>
+    </svg>
+    <svg class="m-corner tr" viewBox="0 0 60 60" fill="none">
+      <path d="M2 58 L2 2 L58 2" stroke="rgba(201,168,76,0.45)" stroke-width="1.2"/>
+      <path d="M10 50 L10 10 L50 10" stroke="rgba(201,168,76,0.18)" stroke-width="1"/>
+    </svg>
+    <svg class="m-corner bl" viewBox="0 0 60 60" fill="none">
+      <path d="M2 58 L2 2 L58 2" stroke="rgba(201,168,76,0.45)" stroke-width="1.2"/>
+      <path d="M10 50 L10 10 L50 10" stroke="rgba(201,168,76,0.18)" stroke-width="1"/>
+    </svg>
+    <svg class="m-corner br" viewBox="0 0 60 60" fill="none">
+      <path d="M2 58 L2 2 L58 2" stroke="rgba(201,168,76,0.45)" stroke-width="1.2"/>
+      <path d="M10 50 L10 10 L50 10" stroke="rgba(201,168,76,0.18)" stroke-width="1"/>
+    </svg>
+
+    <!-- Logo -->
+    <div class="menu-logo">
+      NOIR
+      <em>Barbershop</em>
+    </div>
+
+    <!-- Gold deco divider -->
+    <div class="menu-deco">
+      <div class="menu-deco-line"></div>
+      <div class="menu-deco-diamond"></div>
+      <div class="menu-deco-line"></div>
+    </div>
+
+    <!-- Nav links -->
+    <ul class="menu-nav">
+      <li>
+        <a href="#services" class="menu-link">
+          <span class="link-num">01</span>Servicii
+        </a>
+      </li>
+      <li>
+        <a href="#philosophy" class="menu-link">
+          <span class="link-num">02</span>Filozofie
+        </a>
+      </li>
+      <li>
+        <a href="#reviews" class="menu-link">
+          <span class="link-num">03</span>Recenzii
+        </a>
+      </li>
+      <li>
+        <a href="#contact" class="menu-link">
+          <span class="link-num">04</span>Contact
+        </a>
+      </li>
+    </ul>
+
+    <!-- Footer info -->
+    <div class="menu-footer">
+      <a href="tel:+40745229944" class="menu-footer-phone">+40 745 229 944</a>
+      <div class="menu-footer-addr">Bulevardul Independenței 30, Iași</div>
+      <a href="#booking" class="menu-cta">Rezervă Acum</a>
+    </div>
+
+  </div>
+
+  <!-- ===================== HERO ===================== -->
+  <section id="hero">
+    <div id="hero-bg"></div>
+    <canvas id="particles"></canvas>
+
+    <svg class="corner tl" viewBox="0 0 90 90" fill="none">
+      <path d="M2 88 L2 2 L88 2" stroke="rgba(201,168,76,0.5)" stroke-width="1.2"/>
+      <path d="M14 76 L14 14 L76 14" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+    </svg>
+    <svg class="corner tr" viewBox="0 0 90 90" fill="none">
+      <path d="M2 88 L2 2 L88 2" stroke="rgba(201,168,76,0.5)" stroke-width="1.2"/>
+      <path d="M14 76 L14 14 L76 14" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+    </svg>
+    <svg class="corner bl" viewBox="0 0 90 90" fill="none">
+      <path d="M2 88 L2 2 L88 2" stroke="rgba(201,168,76,0.5)" stroke-width="1.2"/>
+      <path d="M14 76 L14 14 L76 14" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+    </svg>
+    <svg class="corner br" viewBox="0 0 90 90" fill="none">
+      <path d="M2 88 L2 2 L88 2" stroke="rgba(201,168,76,0.5)" stroke-width="1.2"/>
+      <path d="M14 76 L14 14 L76 14" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+    </svg>
+
+    <div class="hero-deco-line left"></div>
+    <div class="hero-deco-line right"></div>
+
+    <div class="hero-rating">
+      <div class="rating-num">5.0</div>
+      <div class="rating-stars">★★★★★</div>
+      <div class="rating-label">38 recenzii</div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-line"></div>
+        <span class="hero-eyebrow-text">Iași, România · Premium Barbershop</span>
+        <div class="hero-eyebrow-line"></div>
+      </div>
+
+      <div class="hero-razor">
+        <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g>
+            <path d="M8 34 L44 16 L50 22 L14 46 Z" fill="rgba(201,168,76,0.12)" stroke="#c9a84c" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M14 46 L50 22 L50 26 L14 50 Z" fill="rgba(201,168,76,0.07)" stroke="rgba(201,168,76,0.4)" stroke-width="0.6"/>
+            <path d="M8 34 L14 46" stroke="#c9a84c" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="11" cy="40" r="5" stroke="#c9a84c" stroke-width="1.2" fill="none"/>
+            <circle cx="11" cy="40" r="2" fill="#c9a84c"/>
+            <rect x="47" y="19" width="5" height="5" fill="rgba(201,168,76,0.6)" transform="rotate(45 49.5 21.5)"/>
+          </g>
+          <animateTransform attributeName="transform" type="rotate"
+            values="-4 28 28; 4 28 28; -4 28 28"
+            dur="5s" repeatCount="indefinite"
+            calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>
+        </svg>
+      </div>
+
+      <h1 class="hero-title">
+        NOIR
+        <span class="hero-title-italic">Barbershop</span>
+      </h1>
+
+      <div class="hero-city">Bulevardul Independenței 30 · Iași</div>
+
+      <p class="hero-tagline">
+        "Eleganță în fiecare detaliu. Stil definit prin precizie."
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#booking" class="btn btn-gold">Rezervă Acum</a>
+        <a href="#services" class="btn btn-outline">Servicii & Prețuri</a>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span>Descoperă</span>
+      <div class="scroll-needle"></div>
+    </div>
+  </section>
+
+  <!-- ===================== MARQUEE ===================== -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-inner">
+      <span class="marquee-item">Noir Barbershop</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Iași, România</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Eleganță</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Precizie</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Premium Grooming</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Noir Barbershop</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Iași, România</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Eleganță</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Precizie</span>
+      <span class="marquee-item marquee-dot">✦</span>
+      <span class="marquee-item">Premium Grooming</span>
+      <span class="marquee-item marquee-dot">✦</span>
+    </div>
+  </div>
+
+  <!-- ===================== PHILOSOPHY ===================== -->
+  <section id="philosophy">
+    <div class="section-wrap">
+      <div class="inner">
+        <div class="reveal">
+          <blockquote class="philosophy-quote">
+            "Eleganța nu înseamnă să fii observat, ci să fii ținut minte."
+          </blockquote>
+          <p class="philosophy-byline">— Filozofia Noir Barbershop</p>
+          <div class="deco-row" style="margin-top: 40px; max-width: 280px;">
+            <div class="deco-line"></div>
+            <div class="deco-diamond"></div>
+            <div class="deco-line"></div>
+          </div>
+        </div>
+        <div class="stats-grid reveal d2">
+          <div class="stat-cell"><div class="stat-num">5.0</div><div class="stat-lbl">Rating Google</div></div>
+          <div class="stat-cell"><div class="stat-num">38</div><div class="stat-lbl">Recenzii</div></div>
+          <div class="stat-cell"><div class="stat-num">4+</div><div class="stat-lbl">Ani Experiență</div></div>
+          <div class="stat-cell"><div class="stat-num">∞</div><div class="stat-lbl">Stil Rafinat</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SERVICES ===================== -->
+  <section id="services">
+    <div class="section-wrap">
+      <div class="header reveal">
+        <div class="label">Servicii</div>
+        <h2 class="section-title">Arta Stilului</h2>
+        <div class="deco-row" style="max-width: 220px; margin: 28px auto 0;">
+          <div class="deco-line"></div><div class="deco-diamond"></div><div class="deco-line"></div>
+        </div>
+      </div>
+      <div class="services-grid">
+        <div class="service-card reveal d1">
+          <div class="svc-num">01</div>
+          <div class="svc-name">Tuns & Aranjat</div>
+          <div class="svc-desc">Tunsoare precisă și stilizare impecabilă adaptată structurii și trăsăturilor tale unice.</div>
+          <div class="svc-price">80 <small>RON</small></div>
+          <div class="svc-time">~ 30 minute</div>
+        </div>
+        <div class="service-card reveal d2">
+          <div class="svc-num">02</div>
+          <div class="svc-name">Aranjat Barbă & Ras</div>
+          <div class="svc-desc">Definirea perfectă a bărbii cu produse premium și lamă de ras fierbinte pentru un finish imaculat.</div>
+          <div class="svc-price">50 <small>RON</small></div>
+          <div class="svc-time">~ 25 minute</div>
+        </div>
+        <div class="service-card reveal d3">
+          <div class="svc-num">03</div>
+          <div class="svc-name">Pachet Gentleman</div>
+          <div class="svc-desc">Tunsoare completă combinată cu aranjarea bărbii — look-ul complet al unui gentleman modern.</div>
+          <div class="svc-price">110 <small>RON</small></div>
+          <div class="svc-time">~ 55 minute</div>
+        </div>
+        <div class="service-card reveal d4">
+          <div class="svc-num">04</div>
+          <div class="svc-name">Pachet Premium</div>
+          <div class="svc-desc">Experiența completă: tuns, barbă, mască neagră detoxifiantă, tonic și masaj capilar relaxant.</div>
+          <div class="svc-price">140 <small>RON</small></div>
+          <div class="svc-time">~ 1h 20 min</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GALLERY ===================== -->
+  <section id="gallery" aria-label="Galerie foto">
+    <div class="gallery-grid">
+
+      <div class="gallery-item"
+           style="background-image: url('https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=900&q=85&auto=format&fit=crop')">
+        <span class="gallery-caption">Atmosferă</span>
+      </div>
+
+      <div class="gallery-item"
+           style="background-image: url('https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=900&q=85&auto=format&fit=crop&crop=top')">
+        <span class="gallery-caption">Precizie</span>
+      </div>
+
+      <div class="gallery-item"
+           style="background-image: url('https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=900&q=85&auto=format&fit=crop')">
+        <span class="gallery-caption">Stil</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== REVIEWS ===================== -->
+  <section id="reviews">
+    <div class="section-wrap">
+      <div class="header reveal">
+        <div class="label">Recenzii Google</div>
+        <h2 class="section-title">Ce Spun Clienții</h2>
+        <div class="deco-row" style="max-width: 220px; margin: 28px auto 0;">
+          <div class="deco-line"></div><div class="deco-diamond"></div><div class="deco-line"></div>
+        </div>
+      </div>
+      <div class="reviews-grid">
+        <div class="review-card reveal d1">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Cel mai bun fade din oraș, fără discuție. Atmosfera este impecabilă și băieții știu exact ce fac. M-am simțit ca un gentleman adevărat."</p>
+          <div class="review-author">Alexandru M.</div>
+        </div>
+        <div class="review-card reveal d2">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Servicii profesionale, atmosferă relaxantă și rezultate excepționale. Pachetul Premium este o adevărată experiență de lux."</p>
+          <div class="review-author">Mihai D.</div>
+        </div>
+        <div class="review-card reveal d3">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Am venit pentru prima dată și deja am programare luna viitoare. Calitate constantă, atenție la detalii remarcabilă."</p>
+          <div class="review-author">Andrei P.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOURS + CONTACT ===================== -->
+  <section id="contact">
+    <div class="section-wrap">
+      <div class="inner">
+        <div class="reveal">
+          <div class="label">Program</div>
+          <h2 class="section-title" style="font-size: clamp(28px, 3.5vw, 46px);">Orar</h2>
+          <table class="hours-table" id="hoursTable">
+            <tr data-day="1"><td>Luni</td><td>09:00 – 18:00</td></tr>
+            <tr data-day="2"><td>Marți</td><td>09:00 – 18:00</td></tr>
+            <tr data-day="3"><td>Miercuri</td><td>09:00 – 18:00</td></tr>
+            <tr data-day="4"><td>Joi</td><td>09:00 – 18:00</td></tr>
+            <tr data-day="5"><td>Vineri</td><td>09:00 – 18:00</td></tr>
+            <tr data-day="6"><td>Sâmbătă</td><td>09:00 – 18:00</td></tr>
+            <tr data-day="0" class="closed"><td>Duminică</td><td>Închis</td></tr>
+          </table>
+        </div>
+        <div class="reveal d2">
+          <div class="label">Contact</div>
+          <h2 class="section-title" style="font-size: clamp(28px, 3.5vw, 46px);">Găsește-ne</h2>
+          <div class="contact-items">
+            <div class="contact-row">
+              <div class="contact-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#c9a84c"/>
+                </svg>
+              </div>
+              <div class="contact-detail">
+                <span class="contact-lbl">Adresă</span>
+                <span class="contact-val">Bulevardul Independenței 30<br>Iași, 700099, România</span>
+              </div>
+            </div>
+            <div class="contact-row">
+              <div class="contact-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#c9a84c"/>
+                </svg>
+              </div>
+              <div class="contact-detail">
+                <span class="contact-lbl">Telefon</span>
+                <span class="contact-val">+40 745 229 944</span>
+              </div>
+            </div>
+            <div class="contact-row">
+              <div class="contact-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="2" width="20" height="20" rx="5" stroke="#c9a84c" stroke-width="1.5"/>
+                  <circle cx="12" cy="12" r="4" stroke="#c9a84c" stroke-width="1.5"/>
+                  <circle cx="17.5" cy="6.5" r="1.5" fill="#c9a84c"/>
+                </svg>
+              </div>
+              <div class="contact-detail">
+                <span class="contact-lbl">Instagram</span>
+                <span class="contact-val">@barbershopnoir</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MAP ===================== -->
+  <div id="map">
+    <div class="map-grid"></div>
+    <div class="map-center">
+      <div class="map-label">Iași</div>
+      <div class="map-pin-wrap">
+        <div class="map-pin"></div>
+        <div class="map-pulse"></div>
+      </div>
+      <div class="map-addr">Bulevardul Independenței 30, Iași 700099</div>
+    </div>
+  </div>
+
+  <!-- ===================== CTA / BOOKING ===================== -->
+  <section id="booking">
+    <div class="booking-frame"></div>
+    <div class="booking-content section-wrap">
+      <div class="reveal">
+        <div class="label" style="justify-content: center; margin-bottom: 24px;"><span>Programare</span></div>
+        <h2 class="booking-title">Rezervă-ți<br><em>Transformarea</em></h2>
+        <p class="booking-sub">Fă pasul spre eleganță — contactează-ne astăzi.</p>
+        <div class="hero-buttons" style="margin-top: 0;">
+          <a href="tel:+40745229944" class="btn btn-gold">+40 745 229 944</a>
+          <a href="https://instagram.com/barbershopnoir" class="btn btn-outline" target="_blank">@barbershopnoir</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="section-wrap">
+      <div class="footer-inner">
+        <div class="footer-logo">NOIR <em>Barbershop</em></div>
+        <ul class="footer-nav">
+          <li><a href="#services">Servicii</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#booking">Rezervare</a></li>
+        </ul>
+        <div class="footer-copy">© 2024 Noir Barbershop · Iași, România</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <script>
+    /* ---- Custom cursor (skip on touch) ---- */
+    const isTouchDevice = window.matchMedia('(hover: none)').matches;
+    const dot  = document.getElementById('cdot');
+    const ring = document.getElementById('cring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    if (!isTouchDevice) {
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left  = mx + 'px';
+        dot.style.top   = my + 'px';
+      });
+      (function tickRing() {
+        rx += (mx - rx) * 0.1;
+        ry += (my - ry) * 0.1;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(tickRing);
+      })();
+      document.querySelectorAll('a, button').forEach(el => {
+        el.addEventListener('mouseenter', () => { ring.style.width = '50px'; ring.style.height = '50px'; ring.style.opacity = '0.3'; });
+        el.addEventListener('mouseleave', () => { ring.style.width = '30px'; ring.style.height = '30px'; ring.style.opacity = '0.5'; });
+      });
+    }
+
+    /* ---- Burger / Mobile Menu ---- */
+    const burgerBtn    = document.getElementById('burgerBtn');
+    const menuCloseBtn = document.getElementById('menuCloseBtn');
+    const mobileMenu   = document.getElementById('mobile-menu');
+    const menuLinks    = mobileMenu.querySelectorAll('.menu-link, .menu-cta');
+
+    function openMenu() {
+      burgerBtn.classList.add('open');
+      burgerBtn.setAttribute('aria-expanded', 'true');
+      mobileMenu.classList.add('open');
+      document.body.classList.add('menu-open');
+    }
+
+    function closeMenu() {
+      burgerBtn.classList.remove('open');
+      burgerBtn.setAttribute('aria-expanded', 'false');
+      mobileMenu.classList.remove('open');
+      document.body.classList.remove('menu-open');
+    }
+
+    burgerBtn.addEventListener('click', () => {
+      burgerBtn.classList.contains('open') ? closeMenu() : openMenu();
+    });
+
+    menuCloseBtn.addEventListener('click', closeMenu);
+
+    /* Close menu when a link is clicked */
+    menuLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        closeMenu();
+      });
+    });
+
+    /* Close on Escape key */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu();
+    });
+
+    /* ---- Navbar scroll ---- */
+    const nav  = document.getElementById('navbar');
+    const fBtn = document.getElementById('float-btn');
+
+    window.addEventListener('scroll', () => {
+      const s = window.scrollY;
+      nav.classList.toggle('solid', s > 60);
+      fBtn.classList.toggle('show',  s > 400);
+    }, { passive: true });
+
+    /* ---- Highlight today in hours table ---- */
+    const todayDay = new Date().getDay();
+    document.querySelectorAll('#hoursTable tr').forEach(tr => {
+      if (parseInt(tr.dataset.day) === todayDay) tr.classList.add('today');
+    });
+
+    /* ---- Scroll reveal ---- */
+    const reveals = document.querySelectorAll('.reveal');
+    const revObs  = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+    reveals.forEach(el => revObs.observe(el));
+
+    /* ---- Gold particles (hero) ---- */
+    (function initParticles() {
+      const canvas = document.getElementById('particles');
+      const ctx    = canvas.getContext('2d');
+      function resize() {
+        canvas.width  = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      const pts = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.2,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -(Math.random() * 0.35 + 0.08),
+        a: Math.random() * 0.35 + 0.05,
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pts.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(201,168,76,${p.a})`;
+          ctx.fill();
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -6) { p.y = canvas.height + 6; p.x = Math.random() * canvas.width; }
+          if (p.x < -6) p.x = canvas.width + 6;
+          if (p.x > canvas.width + 6) p.x = -6;
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>

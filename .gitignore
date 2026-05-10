@@ -1,0 +1,15 @@
+# Screenshots generated during development
+*.png
+*.jpg
+*.jpeg
+
+# Playwright artifacts
+.playwright-mcp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
